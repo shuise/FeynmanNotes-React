@@ -1,7 +1,7 @@
 {
   "name": "feynman-notes",
   "displayName": "费曼笔记",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "费曼笔记 - 笔记并不是思考的过程，笔记就是思考本身",
   "author": "Blockfish",
   "scripts": {

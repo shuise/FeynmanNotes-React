@@ -10,6 +10,11 @@ const ROOT_ID = "feynotes-wrapper"
 const RESET_STYLE_ID = "feynotes-shadow-reset-style"
 const SHADOW_CONTAINER_ID = "feynotes-shadow-root"
 
+// 卡片生成器站点及其输入框：链接 hash 中携带笔记文本，打开后写入输入框生成卡片
+const CARD_PAGE_HOST = "note-card-mauve.vercel.app"
+const CARD_TEXT_PARAM = "cardText"
+const CARD_INPUT_SELECTOR = "#inputText"
+
 const SHADOW_STYLE_RESET = `
 :host {
   all: initial !important;
@@ -150,6 +155,50 @@ function canRenderCurrentDocument() {
   return contentType.includes("text/html") || contentType.includes("text/plain")
 }
 
+function readCardTextFromUrl(): string | null {
+  if (location.host !== CARD_PAGE_HOST) {
+    return null
+  }
+
+  const params = new URLSearchParams(location.hash.replace(/^#/, ""))
+  return params.get(CARD_TEXT_PARAM)
+}
+
+function fillCardInput(text: string) {
+  // 页面（React）渲染出输入框后再写入，最多等待 20 秒
+  let remainingTries = 40
+
+  const timer = window.setInterval(() => {
+    const input = document.querySelector<HTMLTextAreaElement>(CARD_INPUT_SELECTOR)
+    if (!input) {
+      remainingTries -= 1
+      if (remainingTries <= 0) {
+        window.clearInterval(timer)
+      }
+      return
+    }
+
+    window.clearInterval(timer)
+    // React 受控组件的值需要通过原生 setter 修改并派发 input 事件才能同步到组件状态
+    const valueSetter = Object.getOwnPropertyDescriptor(
+      HTMLTextAreaElement.prototype,
+      "value"
+    )?.set
+    valueSetter?.call(input, text)
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+
+    // 清掉 hash，避免刷新时用旧内容覆盖页面里的新内容
+    history.replaceState(null, "", `${location.pathname}${location.search}`)
+  }, 500)
+}
+
+function fillCardText() {
+  const text = readCardTextFromUrl()
+  if (text) {
+    fillCardInput(text)
+  }
+}
+
 function renderNotes() {
   const currentRootElement = getRootContainer()
 
@@ -170,6 +219,8 @@ function init() {
   if (shouldRedirectUrl()) {
     return
   }
+
+  fillCardText()
 
   window.setTimeout(readTips, 100)
 

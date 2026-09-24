@@ -1013,6 +1013,23 @@ function Notes({ feynType: externalType, onTransPanel }: NotesProps) {
     downloadTextFile(createArticleMarkdown(articleRef.current, notesRef.current), fileName)
   }
 
+  const createNoteCards = () => {
+    const currentNotes = notesRef.current
+    if (currentNotes.length === 0) {
+      console.log("无笔记数据")
+      return
+    }
+
+    // 每条笔记一张卡片，笔记之间用 ---- 分隔（卡片生成器的拆分规则）
+    const content = currentNotes
+      .map((note) => (note.tip ? `${note.text}\n\n${note.tip}` : note.text))
+      .join("\n\n----\n\n")
+
+    window.open(
+      `https://note-card-mauve.vercel.app/#cardText=${encodeURIComponent(content)}`
+    )
+  }
+
   const loadLocalImage = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) {
@@ -1326,6 +1343,9 @@ function Notes({ feynType: externalType, onTransPanel }: NotesProps) {
         </span>
         <span className="feynote-btn" onClick={downloadArticle}>
           原文
+        </span>
+        <span className="feynote-btn" onClick={createNoteCards}>
+          卡片
         </span>
         <span className="feynote-btn" onClick={searchBooks}>
           相关书籍
