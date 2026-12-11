@@ -17132,6 +17132,10 @@
             } catch (A) {}
             return t
         }
+        function escapeClass(A) {
+            if (window.CSS && CSS.escape) return CSS.escape(A);
+            return A.replace(/([^a-zA-Z0-9_-])/g, "\\$1")
+        }
         e.r(t);
         var o = window.document,
             i = function() {},
@@ -17158,7 +17162,7 @@
                 c = A.type ? A.type.toLowerCase() : "",
                 l = "";
             if ((A.classList || []).forEach((function(A) {
-                    /^[a-zA-Z]/.test(A) && (l += "." + A)
+                    /^[a-zA-Z]/.test(A) && (l += "." + escapeClass(A))
                 })), "body" !== u && "html" !== u || (e.wid = u, e.type = u), n && o.getElementById(n) === A) {
                 if (!t && this.options.simpleId) e.wid = n;
                 else {
